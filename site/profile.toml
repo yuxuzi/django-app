@@ -1,0 +1,15 @@
+contract = 1
+id = "site"
+name = "Django site"
+description = "A Django 5.2+ project: split settings from the environment, a custom user model, SQLite or PostgreSQL, whitenoise, an example app with a model, view, template, admin, and pytest-django tests."
+version = "1"
+kind = "service"
+status = "stable"
+supported_python = ["3.11", "3.12", "3.13", "3.14", "3.15"]
+optional_components = ["celery"]
+questions = ["description", "author", "email", "python_version", "license"]
+lifecycle_commands = ["uv sync", "uv run ruff check .", "uv run ruff format --check .", "uv run mypy {package} tests", "uv run pytest", "uv run python manage.py check", "uv run python manage.py makemigrations --check --dry-run"]
+security_posture = "No secret is needed to run the local settings, and the checks contact no service: they use SQLite and in-memory tests. The production settings refuse a missing DJANGO_SECRET_KEY and wildcard hosts, and turn on secure cookies, HSTS, and an SSL redirect. The checks do not test a deployment, a PostgreSQL server, static file serving, the admin's login flow in a browser, or the Celery worker and broker."
+
+[dependency_groups]
+dev = ["django-stubs>=5.2", "mypy>=1.11", "pytest>=8.0", "pytest-django>=4.9", "ruff>=0.6"]

@@ -1,0 +1,65 @@
+[project]
+name = "{{ project_name }}"
+version = "0.1.0"
+description = "{{ description }}"
+readme = "README.md"
+requires-python = ">={{ python_version }}"
+license = "{{ license }}"
+authors = [{ name = "{{ author }}", email = "{{ email }}" }]
+dependencies = [
+    "dj-database-url>=2.3",
+    "django>=5.2",
+    "whitenoise>=6.9",
+{%- if 'celery' in components %}
+    "celery>=5.4",
+{%- endif %}
+]
+
+[dependency-groups]
+dev = [
+    "django-stubs>=5.2",
+    "mypy>=1.11",
+    "pytest>=8.0",
+    "pytest-django>=4.9",
+    "ruff>=0.6",
+]
+
+[build-system]
+requires = ["uv_build>=0.8,<0.13"]
+build-backend = "uv_build"
+
+[tool.uv.build-backend]
+module-root = ""
+module-name = "{{ package_name }}"
+
+[tool.ruff]
+line-length = 100
+target-version = "py{{ python_version | replace('.', '') }}"
+extend-exclude = ["**/migrations/"]
+
+[tool.ruff.lint]
+select = ["E", "W", "F", "I", "B", "UP", "N", "SIM", "RUF"]
+
+[tool.ruff.lint.per-file-ignores]
+# Settings modules build on base.py with star imports, by design.
+"**/config/settings/*.py" = ["F403", "F405"]
+
+[tool.mypy]
+python_version = "{{ python_version }}"
+strict = true
+plugins = ["mypy_django_plugin.main"]
+{%- if 'celery' in components %}
+
+[[tool.mypy.overrides]]
+module = ["celery", "celery.*"]
+ignore_missing_imports = true
+{%- endif %}
+
+[tool.django-stubs]
+django_settings_module = "{{ package_name }}.config.settings.test"
+
+[tool.pytest.ini_options]
+DJANGO_SETTINGS_MODULE = "{{ package_name }}.config.settings.test"
+testpaths = ["tests"]
+pythonpath = ["."]
+addopts = "-ra --strict-markers"

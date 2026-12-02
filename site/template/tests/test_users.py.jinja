@@ -1,0 +1,17 @@
+import pytest
+from django.conf import settings
+from django.contrib.auth import get_user_model
+
+from {{ package_name }}.users.models import User
+
+
+def test_auth_uses_the_project_user_model() -> None:
+    assert settings.AUTH_USER_MODEL == "users.User"
+    assert get_user_model() is User
+
+
+@pytest.mark.django_db
+def test_create_user_hashes_the_password() -> None:
+    user = User.objects.create_user(username="ada", password="correct-horse-battery")
+    assert user.check_password("correct-horse-battery")
+    assert user.password != "correct-horse-battery"

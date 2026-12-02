@@ -1,0 +1,7 @@
+contract = 1
+id = "django-app"
+name = "Django site"
+description = "A Django 5.2+ project with split settings read from the environment, a custom user model, SQLite or PostgreSQL, whitenoise, an example app, and pytest-django tests, with an optional Celery task."
+version = "1.0.0"
+categories = ["web"]
+keywords = ["django", "site", "orm", "admin", "whitenoise", "pytest-django", "celery", "postgresql"]

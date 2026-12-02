@@ -1,0 +1,52 @@
+# AGENTS.md
+
+Guidance for coding agents working in `{{ project_name }}`. `CLAUDE.md` imports this file.
+
+## Project
+
+{{ description.rstrip('.') }}. A Django 5.2+ project (`{{ package_name }}`) on Python
+{{ python_version }}+, with split settings read from the environment, a custom user model, and one
+example app (`notes`).{% if 'celery' in components %} Celery runs one example task (`notes/tasks.py`).{% endif %}
+`uv` is the only required tool: never use pip, virtualenv activation, or make.
+
+## Commands
+
+- Install or refresh the environment: `uv sync`
+- Run the dev server: `uv run python manage.py runserver`
+- Apply migrations: `uv run python manage.py migrate`
+- Create migrations after a model change: `uv run python manage.py makemigrations`
+- Framework checks: `uv run python manage.py check` and `uv run python manage.py makemigrations --check --dry-run`
+- Test: `uv run pytest`
+- Lint: `uv run ruff check .`
+- Format: `uv run ruff format .` (check only: `uv run ruff format --check .`)
+- Type-check: `uv run mypy {{ package_name }} tests`
+- One-off tools without installing them: `uvx <tool>`
+
+## Layout and layering
+
+- `{{ package_name }}/config/`: settings (`settings/base.py`, `local.py`, `production.py`, `test.py`), the URL conf, and the WSGI and ASGI entry points.
+- `{{ package_name }}/users/`: the custom `User` model. `AUTH_USER_MODEL` points at it; never switch the user model after the first migration.
+- `{{ package_name }}/notes/`: the example app: a model, a list view, a template, admin, and URLs.
+- `tests/`: pytest-django tests. They use in-memory SQLite from `config/settings/test.py`.
+
+## Conventions
+
+- Read configuration only in `config/settings/`, from environment variables; never hard-code a secret.
+- `manage.py` uses the `local` settings. Production sets `DJANGO_SETTINGS_MODULE={{ package_name }}.config.settings.production`.
+- Keep views thin: put logic in models, functions, or services that tests call directly.
+- Type-annotate everything; mypy runs in strict mode with the django-stubs plugin and must stay clean. Ruff owns formatting and import order.
+- Add dependencies with `uv add` or `uv add --dev`; never edit `uv.lock` by hand.
+- Commit the migrations that `makemigrations` writes. The lifecycle fails when models and migrations disagree.
+
+## Testing
+
+- Tests run offline, on in-memory SQLite, and must not touch the network, a database server, or real credentials.
+- Use the `client` fixture for HTTP tests and `CELERY_TASK_ALWAYS_EAGER` for tasks, if Celery is included.
+- Before reporting work as done, run the test, lint, format, and type-check commands and report the real results.
+
+## Safety
+
+- Never read, print, or commit `.env` files, secrets, or tokens.
+- Production refuses a missing `DJANGO_SECRET_KEY` and wildcard hosts; keep `DJANGO_ALLOWED_HOSTS` explicit.
+- Do not weaken the production security settings (secure cookies, HSTS, SSL redirect) without saying why.
+- Prefer small, reviewable diffs; explain any change that touches more than one layer.

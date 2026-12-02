@@ -1,0 +1,57 @@
+# {{ project_name }}
+
+{{ description }}
+
+A Django 5.2+ project on Python {{ python_version }}+. Settings are split into `base`, `local`,
+`production`, and `test`, and read from environment variables. SQLite is the default database; set
+`DATABASE_URL` for PostgreSQL.
+
+## What you get
+
+```text
+{{ project_name }}/
+  manage.py                # Django's command-line entry point
+  pyproject.toml           # uv_build, ruff, strict mypy with django-stubs, pytest-django
+  .env.example             # the variables the settings read
+  {{ package_name }}/
+    config/                # settings/, urls.py, wsgi.py, asgi.py
+    users/                 # the custom User model and its admin
+    notes/                 # example app: model, list view, template, admin, URLs
+  tests/                   # settings, users, notes{% if 'celery' in components %}, Celery task{% endif %}
+```
+
+## Run it
+
+```bash
+uv sync
+cp .env.example .env         # then edit the values; never commit .env
+uv run --env-file .env python manage.py migrate
+uv run --env-file .env python manage.py createsuperuser
+uv run --env-file .env python manage.py runserver
+```
+
+Open `http://127.0.0.1:8000/notes/` for the example page and `/admin/` for the admin.
+
+## Production
+
+Set the environment to the production settings:
+
+```bash
+export DJANGO_SETTINGS_MODULE={{ package_name }}.config.settings.production
+export DJANGO_SECRET_KEY=...            # required; the process refuses to start without it
+export DJANGO_ALLOWED_HOSTS=example.com # required; wildcards are refused
+export DATABASE_URL=postgres://...      # optional; SQLite if unset
+```
+
+Set `DJANGO_BEHIND_TLS_PROXY=1` only behind a proxy that sets `X-Forwarded-Proto`. Serve the
+application with a WSGI or ASGI server of your choice; this template does not include one.
+
+## Checks
+
+The lifecycle runs, in order: `uv sync`, `uv run ruff check .`, `uv run ruff format --check .`,
+`uv run mypy {{ package_name }} tests`, `uv run pytest`, `uv run python manage.py check`, and
+`uv run python manage.py makemigrations --check --dry-run`.
+
+Run the same commands yourself with `uv run pytest` and so on. The tests use in-memory SQLite and
+make no network calls. They do not test PostgreSQL, static file serving, a browser, a deployment, or
+a Celery broker.

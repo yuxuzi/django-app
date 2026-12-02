@@ -1,0 +1,11 @@
+import pytest
+
+from {{ package_name }}.notes.models import Note
+from {{ package_name }}.notes.tasks import count_notes
+
+
+@pytest.mark.django_db
+def test_count_notes_runs_eagerly_without_a_broker() -> None:
+    Note.objects.create(title="first", body="")
+    result = count_notes.delay()
+    assert result.get() == 1

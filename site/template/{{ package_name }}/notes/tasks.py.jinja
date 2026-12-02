@@ -1,0 +1,11 @@
+"""Background tasks for the notes app."""
+
+from celery import shared_task
+
+from {{ package_name }}.notes.models import Note
+
+
+@shared_task  # type: ignore[untyped-decorator]  # celery ships no type hints
+def count_notes() -> int:
+    """Return how many notes exist. A stand-in for real background work."""
+    return Note.objects.count()

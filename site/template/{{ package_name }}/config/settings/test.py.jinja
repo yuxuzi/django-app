@@ -1,0 +1,20 @@
+"""Settings for pytest: in-memory SQLite and fixed test values."""
+
+from .base import *
+
+DEBUG = False
+SECRET_KEY = "test-only-secret-key"
+ALLOWED_HOSTS = ["testserver"]
+# Fixed on purpose: a DATABASE_URL from the environment never reaches the tests.
+DATABASES = {"default": {"ENGINE": "django.db.backends.sqlite3", "NAME": ":memory:"}}
+PASSWORD_HASHERS = ["django.contrib.auth.hashers.MD5PasswordHasher"]
+# No collectstatic in tests; whitenoise must not warn about a missing STATIC_ROOT.
+WHITENOISE_AUTOREFRESH = True
+{%- if 'celery' in components %}
+
+# Run tasks in-process, without a broker, and raise their errors in the test.
+CELERY_TASK_ALWAYS_EAGER = True
+CELERY_TASK_EAGER_PROPAGATES = True
+# In-process transport: eager calls still build a producer, and no broker is ever contacted.
+CELERY_BROKER_URL = "memory://"
+{%- endif %}

@@ -1,0 +1,24 @@
+contract = 1
+id = "celery"
+name = "Celery tasks"
+description = "A Celery app wired to the Django settings, with one example task tested in eager mode, so the tests need no broker."
+version = "1"
+status = "stable"
+compatible_profiles = ["site"]
+dependencies = ["celery>=5.4"]
+paths = [
+    "{package}/config/celery.py",
+    "{package}/notes/tasks.py",
+    "tests/test_tasks.py",
+]
+security_notes = [
+    "CELERY_BROKER_URL is read from the environment. No broker client is added, and the checks never contact a broker.",
+    "Tasks run eagerly only in the test settings. Production needs a worker and a broker that you operate.",
+]
+
+[[settings]]
+name = "CELERY_BROKER_URL"
+type = "str"
+description = "Broker URL for Celery, for example redis://host:6379/0. Install the matching client yourself."
+required_in_production = true
+secret = true

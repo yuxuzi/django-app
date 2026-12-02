@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Notes</title>
+  </head>
+  <body>
+    <h1>Notes</h1>
+    {% if notes %}
+    <ul>
+      {% for note in notes %}
+      <li><strong>{{ note.title }}</strong> <time datetime="{{ note.created_at|date:'c' }}">{{ note.created_at|date:"Y-m-d" }}</time></li>
+      {% endfor %}
+    </ul>
+    {% else %}
+    <p>No notes yet.</p>
+    {% endif %}
+  </body>
+</html>
